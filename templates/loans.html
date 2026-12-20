@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Borrow / Return{% endblock %}
+{% block content %}
+<h2>Borrow / Return</h2>
+<form method="post" class="toolbar">
+    <select name="book_id" aria-label="Book" required>
+        <option value="">Select book</option>
+        {% for book in books %}
+        <option value="{{ book.id }}">{{ book.title }} ({{ book.copies - book.borrowed }} available)</option>
+        {% endfor %}
+    </select>
+    <select name="member_id" aria-label="Member" required>
+        <option value="">Select member</option>
+        {% for member in members %}
+        <option value="{{ member.id }}">{{ member.name }}</option>
+        {% endfor %}
+    </select>
+    <button>Borrow</button>
+</form>
+<p class="note">Books are due after {{ loan_days }} days. The fine is ₱{{ fine_per_day }} for each day late.</p>
+
+<div class="scroll"><table>
+    <tr><th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th>Action</th></tr>
+    {% for loan in loans %}
+    <tr>
+        <td>{{ loan.title }}</td>
+        <td>{{ loan.name }}</td>
+        <td>{{ loan.borrow_date }}</td>
+        <td>{{ loan.due_date }}</td>
+        <td>{{ loan.return_date or '-' }}</td>
+        <td><span class="status {{ loan.status }}">{{ loan.status }}</span></td>
+        <td>₱{{ loan.fine }}</td>
+        <td>
+            {% if not loan.return_date %}
+            <form method="post" action="{{ url_for('return_book', id=loan.id) }}"><button>Return</button></form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No records yet.</td></tr>
+    {% endfor %}
+</table></div>
+{% endblock %}

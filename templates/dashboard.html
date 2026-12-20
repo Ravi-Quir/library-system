@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="cards">
+    <div class="card"><b>{{ total_books }}</b> Book titles</div>
+    <div class="card"><b>{{ total_members }}</b> Members</div>
+    <div class="card"><b>{{ total_borrowed }}</b> Borrowed</div>
+    <div class="card"><b>{{ total_overdue }}</b> Overdue</div>
+</div>
+
+<h3>Books not yet returned</h3>
+<div class="scroll"><table>
+    <tr><th>Book</th><th>Member</th><th>Due date</th><th>Status</th><th>Fine</th></tr>
+    {% for loan in loans %}
+    <tr>
+        <td>{{ loan.title }}</td>
+        <td>{{ loan.name }}</td>
+        <td>{{ loan.due_date }}</td>
+        <td><span class="status {{ loan.status }}">{{ loan.status }}</span></td>
+        <td>₱{{ loan.fine }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">All books are returned.</td></tr>
+    {% endfor %}
+</table></div>
+{% endblock %}

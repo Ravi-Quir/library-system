@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h2>{{ heading }}</h2>
+<form method="post" class="form">
+    <label>Student No. <input name="student_no" value="{{ member.student_no }}" maxlength="20" required></label>
+    <label>Name <input name="name" value="{{ member.name }}" maxlength="100" required></label>
+    <label>Course <input name="course" value="{{ member.course }}" maxlength="50" required></label>
+    <div><button>Save</button> <a href="{{ url_for('members') }}">Cancel</a></div>
+</form>
+{% endblock %}

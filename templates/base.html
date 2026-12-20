@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Library{% endblock %} - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h1>Library Management System</h1>
+    <nav>
+        {% for page, label in [('dashboard', 'Dashboard'), ('books', 'Books'), ('members', 'Members'), ('loans', 'Borrow / Return')] %}
+        <a href="{{ url_for(page) }}" {% if request.endpoint == page %}class="active"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+</header>
+<main>
+    {% for type, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ type }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+<footer>IT 120 Final Project - Tioaquen, Quir, Solis</footer>
+</body>
+</html>

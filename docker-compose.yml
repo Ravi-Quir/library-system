@@ -1,0 +1,58 @@
+name: library-system
+
+services:
+  # Service 1: PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    container_name: library_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Create the .env file first}
+      POSTGRES_USER: ${DB_USER:?Create the .env file first}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Create the .env file first}
+    volumes:
+      # Named volume, keeps the records even if the container is removed
+      - library_data:/var/lib/postgresql/data
+      # Creates the tables the first time the database runs
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - library_net
+
+  # Service 2: Flask web application
+  web:
+    build: .
+    image: library-web
+    container_name: library_web
+    restart: unless-stopped
+    ports:
+      # host port : container port
+      - "${WEB_PORT:-8000}:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?Create the .env file first}
+      LOAN_DAYS: ${LOAN_DAYS:-7}
+      MAX_BOOKS: ${MAX_BOOKS:-3}
+      FINE_PER_DAY: ${FINE_PER_DAY:-5}
+      TZ: Asia/Manila
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - library_net
+
+volumes:
+  library_data:
+    name: library_data
+
+networks:
+  library_net:
+    name: library_net
